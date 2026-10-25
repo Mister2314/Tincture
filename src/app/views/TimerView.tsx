@@ -16,6 +16,8 @@ import {
 } from '../timer/engine';
 import { useStore } from '../state/store';
 import { playPhaseTone } from '../sound';
+import { vibratePhaseEnd } from '../haptics';
+import { setWakeLock } from '../wakeLock';
 import { Button } from '../../ui/primitives';
 
 const PHASE_LABEL: Record<Phase, string> = {
@@ -85,6 +87,21 @@ export function TimerView() {
     if (!settings.soundEnabled) return;
     playPhaseTone(timer.phase === 'focus' ? 'focus' : 'break');
   }, [finished, settings.soundEnabled, timer.phase]);
+
+  // A short vibration when a phase ends, if the user asked for it. Android only —
+  // everywhere else `navigator.vibrate` simply does not exist.
+  useEffect(() => {
+    if (!finished) return;
+    if (!settings.hapticsEnabled) return;
+    vibratePhaseEnd(timer.phase === 'focus' ? 'focus' : 'break');
+  }, [finished, settings.hapticsEnabled, timer.phase]);
+
+  // Keep the screen awake while a session runs, so a phone left on the desk does not
+  // sleep through the thing it is counting.
+  useEffect(() => {
+    setWakeLock(timer.status === 'running' && settings.wakeLockEnabled);
+    return () => setWakeLock(false);
+  }, [timer.status, settings.wakeLockEnabled]);
 
   // Keep the tab title useful when the app is in the background.
   useEffect(() => {
@@ -183,6 +200,12 @@ export function TimerView() {
           this cycle
         </p>
       )}
+
+      {/* Keyboard map, visible because a shortcut nobody can discover is a shortcut for one person. */}
+      <p className="timer__keys subtle" aria-hidden="true">
+        <kbd>Space</kbd> start / pause · <kbd>R</kbd> reset · <kbd>S</kbd> skip ·{' '}
+        <kbd>1</kbd>–<kbd>3</kbd> phase
+      </p>
     </section>
   );
 }
