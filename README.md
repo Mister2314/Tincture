@@ -29,11 +29,15 @@ covered, is in [`docs/SECURITY.md`](docs/SECURITY.md).
 ## Features
 
 - **Timer** — focus, short break, long break, with a long break every fourth session. Pause,
-  reset, skip. Space toggles. The countdown is derived from an anchor timestamp rather than
-  incremented, so a throttled background tab, a suspended laptop, or a reload cannot make it
-  drift.
+  reset, skip. Space toggles, `R` resets, `S` skips, `1`–`3` pick a phase. The countdown is
+  derived from an anchor timestamp rather than incremented, so a throttled background tab, a
+  suspended laptop, or a reload cannot make it drift.
 - **Tasks** — give a job an estimate in pomodoros; each finished focus session fills a pip.
-- **Statistics** — today, current streak, and the last fourteen days.
+- **Statistics** — today, current streak, the last fourteen days, and a recent-sessions ledger
+  showing the task each session counted toward.
+- **Feedback** — a tone and a distinct vibration pulse when a phase ends (each optional), a
+  desktop notification, and an optional screen wake lock so a phone left on the desk never
+  sleeps mid-session.
 - **Themes** — nine built in: two neutrals (Midnight, Daylight) and seven character themes,
   each with its own background **motif**. Plus a visual builder that needs no code, and
   import/export as JSON.
