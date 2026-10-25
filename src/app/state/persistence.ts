@@ -43,6 +43,10 @@ export type Settings = {
   config: TimerConfig;
   themeId: string;
   soundEnabled: boolean;
+  /** Vibrate when a phase ends — Android browsers only; a no-op elsewhere. */
+  hapticsEnabled: boolean;
+  /** Keep the screen awake while a session is running (Screen Wake Lock API). */
+  wakeLockEnabled: boolean;
   notificationsEnabled: boolean;
   /** Focus sessions the user is aiming for each day. */
   dailyGoal: number;
@@ -74,6 +78,8 @@ export const DEFAULT_SETTINGS: Settings = {
   },
   themeId: 'midnight',
   soundEnabled: true,
+  hapticsEnabled: true,
+  wakeLockEnabled: true,
   notificationsEnabled: false,
   dailyGoal: 8,
   reduceMotion: false,
@@ -125,6 +131,8 @@ function sanitiseSettings(raw: unknown): Settings {
     config: safeConfig,
     themeId: str(raw.themeId, DEFAULT_SETTINGS.themeId, 64),
     soundEnabled: bool(raw.soundEnabled, DEFAULT_SETTINGS.soundEnabled),
+    hapticsEnabled: bool(raw.hapticsEnabled, DEFAULT_SETTINGS.hapticsEnabled),
+    wakeLockEnabled: bool(raw.wakeLockEnabled, DEFAULT_SETTINGS.wakeLockEnabled),
     notificationsEnabled: bool(raw.notificationsEnabled, DEFAULT_SETTINGS.notificationsEnabled),
     dailyGoal: int(raw.dailyGoal, DEFAULT_SETTINGS.dailyGoal, 1, 30),
     reduceMotion: bool(raw.reduceMotion, DEFAULT_SETTINGS.reduceMotion),

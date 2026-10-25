@@ -112,6 +112,20 @@ export function SettingsView() {
         />
 
         <Switch
+          checked={settings.hapticsEnabled}
+          onChange={(v) => dispatch({ type: 'settings/patch', patch: { hapticsEnabled: v } })}
+          title="Vibrate when a phase ends"
+          description="On phones that support it. A different pulse for focus ending than for a break ending."
+        />
+
+        <Switch
+          checked={settings.wakeLockEnabled}
+          onChange={(v) => dispatch({ type: 'settings/patch', patch: { wakeLockEnabled: v } })}
+          title="Keep the screen awake during a session"
+          description="Only while the timer is running, so the phone next to you never sleeps through a focus session."
+        />
+
+        <Switch
           checked={settings.notificationsEnabled}
           onChange={(v) => void requestNotifications(v)}
           title="Desktop notification when a phase ends"
