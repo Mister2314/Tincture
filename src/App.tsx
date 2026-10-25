@@ -61,17 +61,28 @@ function Shell() {
   const { view, settings } = state;
 
   // Space toggles the timer — unless the user is typing, a control owns the key, or a
-  // dialog is open.
+  // dialog is open. R resets, S skips, 1/2/3 pick a phase; the same guards apply, and
+  // every shortcut is a no-op when a modifier is held (Ctrl+R must stay "reload").
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.code !== 'Space') return;
+      if (event.ctrlKey || event.metaKey || event.altKey) return;
+      const key = event.key.toLowerCase();
+      if (key !== ' ' && key !== 'r' && key !== 's' && key !== '1' && key !== '2' && key !== '3')
+        return;
       const target = event.target as HTMLElement | null;
       if (target?.isContentEditable) return;
       if (target?.closest(SPACE_OWNS_FOCUS)) return;
       if (document.querySelector('.dialog-backdrop')) return;
 
       event.preventDefault();
-      dispatch({ type: 'timer/toggle' });
+      if (key === ' ') dispatch({ type: 'timer/toggle' });
+      else if (key === 'r') dispatch({ type: 'timer/reset' });
+      else if (key === 's') dispatch({ type: 'timer/skip' });
+      else
+        dispatch({
+          type: 'timer/setPhase',
+          phase: key === '1' ? 'focus' : key === '2' ? 'shortBreak' : 'longBreak',
+        });
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
