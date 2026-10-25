@@ -1322,6 +1322,90 @@ input[type='range']:focus-visible {
 }
 
 /* --------------------------------------------------------------------------
+   Session ledger — the recent-history log under the chart.
+
+   A table's alignment with none of a table's rigidity: phase on the left as a quiet
+   tag, task in the middle where the eye lands, time on the right in tabular numerals
+   so rows do not jitter as they scroll past.
+   -------------------------------------------------------------------------- */
+
+.ledger {
+  list-style: none;
+  margin: var(--t-dimension-space-sm) 0 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ledger__row {
+  display: flex;
+  align-items: baseline;
+  gap: var(--t-dimension-space-sm);
+  padding: var(--t-dimension-space-sm) 0;
+  border-bottom: 1px solid var(--t-color-border);
+  font-size: 13.5px;
+  flex-wrap: wrap;
+}
+
+.ledger__row:last-child {
+  border-bottom: none;
+}
+
+.ledger__phase {
+  flex: 0 0 auto;
+  font-size: 11.5px;
+  letter-spacing: 0.02em;
+  color: var(--t-color-text-muted);
+  border: 1px solid var(--t-color-border);
+  border-radius: var(--t-dimension-radius-full);
+  padding: 1px 8px;
+}
+
+.ledger__phase[data-phase='focus'] {
+  color: var(--t-color-accent);
+  border-color: var(--t-color-accent);
+}
+
+.ledger__task {
+  flex: 1 1 12ch;
+  min-width: 10ch;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.ledger__meta {
+  flex: 0 0 auto;
+  font-variant-numeric: tabular-nums;
+  color: var(--t-color-text-muted);
+  font-size: 12.5px;
+}
+
+/* Keyboard shortcut hints under the timer. Hidden on touch-first widths, where a
+   keyboard map is noise — the media query inverts the usual mobile-first assumption
+   because the feature itself is desktop-first. */
+.timer__keys {
+  margin-top: var(--t-dimension-space-md);
+  font-size: 12px;
+  text-align: center;
+}
+
+.timer__keys kbd {
+  font-family: var(--t-fontFamily-mono);
+  font-size: 11px;
+  border: 1px solid var(--t-color-border);
+  border-bottom-width: 2px;
+  border-radius: var(--t-dimension-radius-sm);
+  padding: 0 5px;
+}
+
+@media (max-width: 720px), (pointer: coarse) {
+  .timer__keys {
+    display: none;
+  }
+}
+
+/* --------------------------------------------------------------------------
    Theme gallery — filter, sections, cards
 
    Split by appearance, because that is the only question anyone arrives with: "something

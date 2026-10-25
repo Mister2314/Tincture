@@ -1,4 +1,4 @@
-import { computeStats, formatFocusTime } from '../stats/compute';
+import { computeStats, formatFocusTime, localDateKey } from '../stats/compute';
 import { useStore } from '../state/store';
 import { EmptyState, ViewHeader } from '../../ui/primitives';
 
@@ -83,6 +83,54 @@ export function StatsView() {
           </>
         )}
       </div>
+
+      {/*
+        The session log. Aggregates answer "how am I doing"; this answers "what did I
+        actually do this afternoon" — the single most requested stats addition, and the
+        reason sessions are stored individually rather than pre-counted.
+      */}
+      {state.sessions.length > 0 && (
+        <div className="card">
+          <h2 style={{ fontSize: 15, marginBottom: 'var(--t-dimension-space-xs)' }}>
+            Recent sessions
+          </h2>
+          <ol className="ledger">
+            {state.sessions
+              .slice(-10)
+              .reverse()
+              .map((session) => {
+                const task = session.taskId
+                  ? state.tasks.find((t) => t.id === session.taskId)?.title ?? null
+                  : null;
+                const when = new Date(session.startedAt);
+                const dateKey = localDateKey(session.startedAt);
+                const day =
+                  dateKey === localDateKey(now)
+                    ? 'Today'
+                    : dateKey === localDateKey(now - 86_400_000)
+                      ? 'Yesterday'
+                      : when.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                return (
+                  <li key={session.id} className="ledger__row">
+                    <span className="ledger__phase" data-phase={session.phase}>
+                      {session.phase === 'focus'
+                        ? 'Focus'
+                        : session.phase === 'shortBreak'
+                          ? 'Short break'
+                          : 'Long break'}
+                    </span>
+                    <span className="ledger__task">{task ?? 'No task'}</span>
+                    <span className="ledger__meta">
+                      {day} ·{' '}
+                      {when.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' })}{' '}
+                      · {formatFocusTime(session.durationMs)}
+                    </span>
+                  </li>
+                );
+              })}
+          </ol>
+        </div>
+      )}
     </section>
   );
 }
