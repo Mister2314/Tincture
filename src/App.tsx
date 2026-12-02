@@ -61,28 +61,43 @@ function Shell() {
   const { view, settings } = state;
 
   // Space toggles the timer — unless the user is typing, a control owns the key, or a
-  // dialog is open. R resets, S skips, 1/2/3 pick a phase; the same guards apply, and
+  // dialog is open. R resets, S skips, 1–6 switch sections; the same guards apply, and
   // every shortcut is a no-op when a modifier is held (Ctrl+R must stay "reload").
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
-      if (event.ctrlKey || event.metaKey || event.altKey) return;
-      const key = event.key.toLowerCase();
-      if (key !== ' ' && key !== 'r' && key !== 's' && key !== '1' && key !== '2' && key !== '3')
+      if (event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.code !== 'Space' && event.key !== 'r' && event.key !== 's' && !/^[1-6]$/.test(event.key))
         return;
       const target = event.target as HTMLElement | null;
       if (target?.isContentEditable) return;
-      if (target?.closest(SPACE_OWNS_FOCUS)) return;
       if (document.querySelector('.dialog-backdrop')) return;
 
+      if (event.code === 'Space') {
+        // Space is the browser's "activate the focused control" key, so it only fires when
+        // focus is somewhere that has no Space action of its own — otherwise the nav, the
+        // timer controls and every checkbox become unreachable by keyboard.
+        if (target?.closest(SPACE_OWNS_FOCUS)) return;
+        event.preventDefault();
+        dispatch({ type: 'timer/toggle' });
+        return;
+      }
+
+      // Letters and digits activate nothing natively, so they are safe even when a button
+      // holds focus; they are only blocked where they would type into something.
+      if (target?.closest('input, textarea, select')) return;
+      if (event.key === 'r') {
+        event.preventDefault();
+        dispatch({ type: 'timer/reset' });
+        return;
+      }
+      if (event.key === 's') {
+        event.preventDefault();
+        dispatch({ type: 'timer/skip' });
+        return;
+      }
+      const index = Number(event.key) - 1;
       event.preventDefault();
-      if (key === ' ') dispatch({ type: 'timer/toggle' });
-      else if (key === 'r') dispatch({ type: 'timer/reset' });
-      else if (key === 's') dispatch({ type: 'timer/skip' });
-      else
-        dispatch({
-          type: 'timer/setPhase',
-          phase: key === '1' ? 'focus' : key === '2' ? 'shortBreak' : 'longBreak',
-        });
+      dispatch({ type: 'view/set', view: NAV[index].view });
     };
     document.addEventListener('keydown', onKey);
     return () => document.removeEventListener('keydown', onKey);
