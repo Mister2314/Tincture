@@ -24,14 +24,20 @@ type NavigatorWithWakeLock = Navigator & {
   wakeLock?: { request: (type: 'screen') => Promise<WakeLockSentinelLike> };
 };
 
+let generation = 0;
 let sentinel: WakeLockSentinelLike | null = null;
 let reacquire: (() => void) | null = null;
 
 async function request(): Promise<void> {
+  const requestedGeneration = generation;
   const nav = navigator as NavigatorWithWakeLock;
   if (!nav.wakeLock) return;
   try {
     const next = await nav.wakeLock.request('screen');
+    if (requestedGeneration !== generation) {
+      await next.release();
+      return;
+    }
     // The browser releases the lock on tab hide; remember how to get it back.
     next.addEventListener('release', () => {
       if (sentinel === next) sentinel = null;
@@ -60,6 +66,7 @@ async function release(): Promise<void> {
  * Call with `active: false` to let go.
  */
 export function setWakeLock(active: boolean): void {
+  generation += 1;
   if (active) {
     const reacquireNow = () => void request();
     reacquire = reacquireNow;
