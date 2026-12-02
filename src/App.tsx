@@ -5,6 +5,7 @@ import { AnimatePresence, m } from 'motion/react';
 import { Ambience } from './app/ambience/Ambience';
 import { EASE_IN, EASE_OUT } from './app/motion';
 import { ThemeRoot } from './app/ThemeRoot';
+import { MusicPanel } from './app/music/MusicPanel';
 import { useStore, type View } from './app/state/store';
 import { findTheme } from './theme/registry';
 import { GalleryView } from './app/views/GalleryView';
@@ -152,6 +153,7 @@ function Shell() {
             <Current />
           </m.div>
         </AnimatePresence>
+        <MusicPanel />
       </main>
     </div>
   );

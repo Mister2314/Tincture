@@ -95,10 +95,10 @@ an exception — it arrives from `localStorage`, a URL, or a downloaded file.
 ### 4. CSP — `index.html` and `vercel.json`
 
 ```
-default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline';
+default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline';
 img-src 'self' data:; font-src 'self';
-connect-src 'self' https://api.github.com https://raw.githubusercontent.com;
-object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none';
+connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://www.googleapis.com;
+object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube.com;
 frame-ancestors 'none'; upgrade-insecure-requests
 ```
 
@@ -109,12 +109,14 @@ in force in production was not the one the source described. They are now identi
 for one directive: **`frame-ancestors` is ignored in a `<meta>` tag**, so it appears only in
 the header, where `X-Frame-Options: DENY` covers the same ground for older browsers.
 
-The layer under everything else. Even if a value escaped layer 2, there is no origin for it to
-call: `default-src 'self'` means an unexpected fetch fails at the browser, not at the schema.
+The layer under everything else. Unlisted destinations are blocked by the browser.
+The explicit provider allowlists are a narrower guarantee than blocking every remote origin;
+schema/value validation remains essential. Theme data cannot select a provider or URL.
 
-`connect-src` is the one deliberate opening, limited to GitHub, because the community gallery
-reads themes from the public repository. `raw.githubusercontent.com` is there for the
-`download_url` the contents API returns.
+GitHub supplies community themes. Opt-in music adds Google's search endpoint and YouTube's
+official scripts and visible iframe. YouTube controls requests inside its cross-origin frame.
+No search or player is loaded until the user requests it. See `docs/YOUTUBE.md` for key
+restrictions and deployment. Never put provider URLs, iframe markup or API keys in themes.
 
 ---
 

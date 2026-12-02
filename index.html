@@ -13,8 +13,8 @@
       dimensions, bundled font names and structured shadows. This policy is the layer under
       that: even if a value somehow escaped, there is no origin for it to call.
 
-      connect-src is the one deliberate opening, and it is limited to GitHub, because the
-      community gallery reads themes from the public repository.
+      GitHub supplies community themes. Opt-in music uses Google's search endpoint and
+      YouTube's official player scripts and frame. Themes cannot choose any network URL.
 
       This string is the same policy as the `Content-Security-Policy` header in
       `vercel.json`, directive for directive — the two had drifted, which means the policy
@@ -24,7 +24,7 @@
     -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src 'none'; upgrade-insecure-requests"
+      content="default-src 'self'; script-src 'self' https://www.youtube.com https://s.ytimg.com; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'self' https://api.github.com https://raw.githubusercontent.com https://www.googleapis.com; object-src 'none'; base-uri 'none'; form-action 'none'; frame-src https://www.youtube.com; upgrade-insecure-requests"
     />
 
     <meta name="color-scheme" content="dark light" />
